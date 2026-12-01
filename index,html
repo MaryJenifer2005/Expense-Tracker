@@ -4,676 +4,369 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Money Manager</title>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
+<title>SpendWise | Smart Expense Tracker</title>
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap');
+
+:root {
+  --bg:#f4f6fb;
+  --ink:#18233b;
+  --muted:#738097;
+  --purple:#6558e8;
+  --line:#e7eaf2;
+  --white:#fff;
+  --green:#16a085;
+  --red:#e56a6a;
+  --shadow:0 12px 35px rgba(31,44,76,.07);
 }
-
-body {
-    font-family: Arial, sans-serif;
-    background: #101324;
-    color: #f5f6ff;
-    padding: 20px;
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.shell{display:flex;min-height:100vh}
+.sidebar{
+  width:245px;background:#fff;padding:26px 18px;
+  border-right:1px solid var(--line);display:flex;
+  flex-direction:column;gap:25px
 }
-
-.container {
-    max-width: 1150px;
-    margin: auto;
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px}
+.brandmark{
+  width:42px;height:42px;border-radius:14px;
+  background:linear-gradient(135deg,#7868ff,#4b40c8);
+  color:#fff;display:grid;place-items:center;font-size:21px
 }
-
-header {
-    text-align: center;
-    padding: 35px 10px;
+.navlabel{font-size:11px;letter-spacing:1.5px;color:#9aa4b7;font-weight:700;padding:0 12px}
+.navitem{padding:12px;border-radius:12px;color:#788399;display:flex;align-items:center;gap:12px;font-weight:600}
+.navitem.active{background:#efedff;color:var(--purple)}
+.sidefoot{
+  margin-top:auto;padding:16px;border-radius:16px;
+  background:linear-gradient(135deg,#f1efff,#e9f6ff);
+  font-size:13px;color:#615b9b;line-height:1.6
 }
-
-header h1 {
-    font-size: 34px;
-    color: #a78bfa;
-    margin-bottom: 12px;
+.main{flex:1;max-width:1400px;padding:34px clamp(18px,4vw,52px);margin:0 auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
+.topbar h1{font-family:Manrope,sans-serif;font-size:29px;margin:0 0 6px}
+.sub{color:var(--muted);font-size:14px}
+.badge{background:#e8f8f1;color:#16835f;border-radius:30px;padding:9px 13px;font-size:12px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.stat{min-height:140px}
+.stathead{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;font-weight:600}
+.ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px}
+.statval{font-family:Manrope,sans-serif;font-size:25px;font-weight:800;margin:14px 0 6px;overflow-wrap:anywhere}
+.statnote{font-size:12px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.9fr);gap:18px;margin-top:18px}
+.cardtitle{font-family:Manrope,sans-serif;font-size:17px;font-weight:800;margin:0}
+.carddesc{font-size:13px;color:var(--muted);margin-top:5px}
+.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:20px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:7px;color:#536078}
+.field input{
+  width:100%;border:1px solid #e2e6ef;border-radius:11px;
+  background:#fbfcff;padding:12px 13px;outline:none;transition:.2s
 }
+.field input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #6558e817}
+.field input::placeholder{color:#b1bac9}
+.income-field{grid-column:1/-1}
+.actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.primary,.secondary{border:0;border-radius:11px;padding:12px 17px;font-weight:700}
+.primary{background:var(--purple);color:#fff;box-shadow:0 7px 16px #6558e830}
+.secondary{background:#f0f2f8;color:#66718a}
+.chartwrap{display:flex;align-items:center;gap:18px;margin:23px 0 15px;flex-wrap:wrap}
+.donut{width:160px;height:160px;border-radius:50%;position:relative;background:#eef0f6;flex-shrink:0}
+.donut:after{content:'';position:absolute;inset:29px;background:white;border-radius:50%}
+.donutcenter{position:absolute;inset:0;display:grid;place-content:center;text-align:center;z-index:1;font-size:12px;color:var(--muted)}
+.donutcenter strong{font-size:19px;color:var(--ink)}
+.legend{display:grid;gap:9px;flex:1;min-width:130px}
+.legendrow{display:flex;align-items:center;gap:8px;font-size:12px;color:#69758b}
+.dot{width:9px;height:9px;border-radius:50%}
+.bars{display:grid;gap:13px;margin-top:22px}
+.barrow{display:grid;grid-template-columns:100px 1fr 82px;gap:9px;align-items:center;font-size:12px}
+.barname{color:#68748a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bartrack{height:9px;background:#f0f2f8;border-radius:20px;overflow:hidden}
+.barfill{height:100%;border-radius:20px;background:linear-gradient(90deg,#796bfa,#a18cff);width:0;transition:width .5s}
+.baramount{text-align:right;font-weight:700;color:#536078}
+.tips{margin-top:18px;background:linear-gradient(135deg,#f0efff,#f7f5ff);border:1px solid #e8e4ff;border-radius:18px;padding:20px}
+.tipshead{display:flex;align-items:center;gap:10px;font-weight:800;font-family:Manrope;margin-bottom:12px}
+.tiplist{display:grid;gap:10px}
+.tip{background:#fff;border-radius:12px;padding:12px;font-size:13px;color:#59647b;line-height:1.55;display:flex;gap:10px}
+.tipicon{font-size:18px}
+.empty{color:#929db0;font-size:13px;text-align:center;padding:25px 5px}
+.footer{text-align:center;color:#a1aabc;font-size:12px;padding:25px 0 5px}
+.privacy{font-size:11px;color:#8a95a8;margin-top:8px}
+.toast{display:none;background:#e8f7ef;color:#17845e;border-radius:10px;padding:10px 13px;margin-top:12px;font-size:13px}
 
-header p {
-    color: #b9bdd3;
+@media(max-width:1100px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .layout{grid-template-columns:1fr}
 }
-
-.card {
-    background: #1b1e32;
-    padding: 22px;
-    border-radius: 18px;
-    margin-bottom: 22px;
-    border: 1px solid #30344e;
-}
-
-.card h2 {
-    margin-bottom: 18px;
-    color: #c4b5fd;
-}
-
-input {
-    width: 100%;
-    padding: 13px;
-    background: #111426;
-    border: 1px solid #424663;
-    border-radius: 10px;
-    color: white;
-    margin-top: 8px;
-    outline: none;
-}
-
-input:focus {
-    border-color: #a78bfa;
-}
-
-label {
-    display: block;
-    margin-bottom: 15px;
-    color: #d9dcef;
-}
-
-.expense-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 15px;
-}
-
-.summary-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 15px;
-    margin-bottom: 22px;
-}
-
-.summary-box {
-    padding: 22px;
-    border-radius: 16px;
-    background: #232641;
-    border: 1px solid #373b5b;
-}
-
-.summary-box p {
-    color: #bdc2dc;
-    font-size: 14px;
-    margin-bottom: 12px;
-}
-
-.summary-box h2 {
-    font-size: 25px;
-    word-break: break-word;
-}
-
-.income { color: #67e8a5; }
-.spending { color: #fb7185; }
-.balance { color: #67d9ff; }
-.savings { color: #c4b5fd; }
-
-.charts {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-}
-
-.chart-box {
-    background: #1b1e32;
-    border: 1px solid #30344e;
-    border-radius: 18px;
-    padding: 22px;
-    min-width: 0;
-}
-
-.chart-box h2 {
-    color: #c4b5fd;
-    margin-bottom: 20px;
-    font-size: 19px;
-}
-
-.chart-box canvas {
-    max-height: 320px;
-}
-
-.recommendation {
-    padding: 15px;
-    background: #242744;
-    border-left: 4px solid #a78bfa;
-    border-radius: 10px;
-    margin-bottom: 12px;
-    line-height: 1.6;
-}
-
-button {
-    padding: 13px 20px;
-    border: none;
-    border-radius: 10px;
-    cursor: pointer;
-    font-weight: bold;
-    margin: 5px;
-}
-
-.update-btn {
-    background: #8b5cf6;
-    color: white;
-}
-
-.reset-btn {
-    background: #33364d;
-    color: white;
-}
-
-.save-btn {
-    background: #0e9f6e;
-    color: white;
-}
-
-button:hover {
-    opacity: 0.85;
-}
-
-.status {
-    color: #86efac;
-    margin-top: 10px;
-}
-
-.footer {
-    text-align: center;
-    color: #9298b5;
-    padding: 30px;
-}
-
-@media(max-width:700px) {
-    body {
-        padding: 12px;
-    }
-
-    header h1 {
-        font-size: 27px;
-    }
-
-    .charts {
-        grid-template-columns: 1fr;
-    }
-
-    .summary-box h2 {
-        font-size: 22px;
-    }
+@media(max-width:720px){
+  .sidebar{display:none}
+  .main{padding:22px 15px}
+  .topbar{align-items:flex-start;flex-direction:column}
+  .topbar h1{font-size:24px}
+  .grid{gap:10px}
+  .card{padding:16px}
+  .statval{font-size:21px}
+  .formgrid{grid-template-columns:1fr}
+  .income-field{grid-column:auto}
+  .barrow{grid-template-columns:85px 1fr 70px}
+  .chartwrap{justify-content:center}
+  .badge{align-self:flex-start}
 }
 </style>
 </head>
 
 <body>
+<div class="shell">
 
-<div class="container">
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brandmark">✦</div>
+    <span>SpendWise</span>
+  </div>
 
-<header>
-    <h1>💰 MY MONEY MANAGER</h1>
-    <p>Track • Understand • Save • Grow</p>
-    <p>Know where your money goes every month.</p>
-</header>
+  <div class="navlabel">WORKSPACE</div>
+  <div class="navitem active">▦ &nbsp; Overview</div>
+  <div class="navitem">◉ &nbsp; Monthly budget</div>
+  <div class="navitem">◈ &nbsp; Spending insights</div>
 
-<!-- INCOME -->
+  <div class="sidefoot">
+    <strong>Small steps, stronger savings ✨</strong><br>
+    Give every rupee a purpose. A simple budget can help you understand your money.
+  </div>
+</aside>
+
+<main class="main">
+
+<div class="topbar">
+  <div>
+    <h1>Expense Dashboard</h1>
+    <div class="sub">Your monthly money overview — plan, track and save.</div>
+  </div>
+  <div class="badge">● &nbsp; Personal Budget</div>
+</div>
+
+<section class="grid">
+
+<div class="card stat">
+  <div class="stathead">Monthly Income <span class="ico" style="background:#e9f2ff;color:#3e83df">💰</span></div>
+  <div class="statval" id="incomeStat">₹0</div>
+  <div class="statnote">Your take-home income</div>
+</div>
+
+<div class="card stat">
+  <div class="stathead">Total Expenses <span class="ico" style="background:#fff0ed;color:#df6b58">🧾</span></div>
+  <div class="statval" id="expenseStat">₹0</div>
+  <div class="statnote" id="expenseNote">Enter expenses to begin</div>
+</div>
+
+<div class="card stat">
+  <div class="stathead">Available Balance <span class="ico" style="background:#e9f8f1;color:#18a276">💵</span></div>
+  <div class="statval" id="balanceStat">₹0</div>
+  <div class="statnote">Income minus expenses and savings</div>
+</div>
+
+<div class="card stat">
+  <div class="stathead">Savings Rate <span class="ico" style="background:#f1edff;color:#7a60d8">🐷</span></div>
+  <div class="statval" id="savingRate">0%</div>
+  <div class="statnote" id="savingNote">Savings compared to income</div>
+</div>
+
+</section>
+
+<section class="layout">
 
 <div class="card">
-    <h2>💵 Monthly Income</h2>
+  <h2 class="cardtitle">Monthly Budget Planner</h2>
+  <div class="carddesc">Enter your monthly salary and spending amounts in rupees.</div>
 
-    <label>
-        Enter your monthly salary / income (₹)
-        <input type="number" id="income" placeholder="Enter your monthly income" min="0">
-    </label>
+  <div class="formgrid">
+
+    <div class="field income-field">
+      <label for="income">Monthly salary / income (₹)</label>
+      <input id="income" type="number" min="0" placeholder="e.g. 35000">
+    </div>
+
+    <div class="field"><label for="rent">🏠 House rent</label><input id="rent" type="number" min="0" placeholder="0"></div>
+    <div class="field"><label for="groceries">🛒 Groceries</label><input id="groceries" type="number" min="0" placeholder="0"></div>
+    <div class="field"><label for="electricity">💡 Electricity / EB</label><input id="electricity" type="number" min="0" placeholder="0"></div>
+    <div class="field"><label for="transport">⛽ Petrol / transport</label><input id="transport" type="number" min="0" placeholder="0"></div>
+    <div class="field"><label for="daily">🧺 Daily-use expenses</label><input id="daily" type="number" min="0" placeholder="0"></div>
+    <div class="field"><label for="internet">📱 Internet / mobile</label><input id="internet" type="number" min="0" placeholder="0"></div>
+    <div class="field"><label for="emi">📄 EMI / loan payments</label><input id="emi" type="number" min="0" placeholder="0"></div>
+    <div class="field"><label for="savings">🌱 Savings / investments</label><input id="savings" type="number" min="0" placeholder="0"></div>
+    <div class="field"><label for="other">✨ Other expenses</label><input id="other" type="number" min="0" placeholder="0"></div>
+
+  </div>
+
+  <div class="actions">
+    <button class="primary" onclick="calculate()">✨ Analyze my budget</button>
+    <button class="secondary" onclick="resetBudget()">Reset</button>
+  </div>
+  <div class="toast" id="toast">Budget updated successfully!</div>
 </div>
-
-<!-- EXPENSES -->
 
 <div class="card">
-    <h2>📋 Monthly Expense Details</h2>
 
-    <div class="expense-grid">
+  <h2 class="cardtitle">Expense Breakdown</h2>
+  <div class="carddesc">See how your expenses are divided.</div>
 
-        <label>🏠 House Rent
-            <input class="expense" id="rent" type="number" min="0" placeholder="0">
-        </label>
-
-        <label>🛒 Groceries
-            <input class="expense" id="groceries" type="number" min="0" placeholder="0">
-        </label>
-
-        <label>🍱 Daily Expenses
-            <input class="expense" id="daily" type="number" min="0" placeholder="0">
-        </label>
-
-        <label>⛽ Petrol / Transport
-            <input class="expense" id="petrol" type="number" min="0" placeholder="0">
-        </label>
-
-        <label>⚡ Electricity Bill
-            <input class="expense" id="electricity" type="number" min="0" placeholder="0">
-        </label>
-
-        <label>📱 Mobile / Internet
-            <input class="expense" id="mobile" type="number" min="0" placeholder="0">
-        </label>
-
-        <label>💊 Medical
-            <input class="expense" id="medical" type="number" min="0" placeholder="0">
-        </label>
-
-        <label>🎓 Education
-            <input class="expense" id="education" type="number" min="0" placeholder="0">
-        </label>
-
-        <label>🛍️ Shopping
-            <input class="expense" id="shopping" type="number" min="0" placeholder="0">
-        </label>
-
-        <label>🎬 Entertainment
-            <input class="expense" id="entertainment" type="number" min="0" placeholder="0">
-        </label>
-
-        <label>🔄 Subscriptions
-            <input class="expense" id="subscriptions" type="number" min="0" placeholder="0">
-        </label>
-
-        <label>📦 Other Expenses
-            <input class="expense" id="others" type="number" min="0" placeholder="0">
-        </label>
-
+  <div class="chartwrap">
+    <div class="donut" id="donut">
+      <div class="donutcenter">
+        <span>Total spending</span>
+        <strong id="donutTotal">₹0</strong>
+      </div>
     </div>
-</div>
-
-<!-- SAVINGS PLAN -->
-
-<div class="card">
-    <h2>💎 Savings Goal</h2>
-
-    <label>
-        How much do you want to save per month? (₹)
-        <input type="number" id="savingGoal" min="0" placeholder="Enter your savings goal">
-    </label>
-</div>
-
-<!-- SUMMARY -->
-
-<div class="summary-grid">
-
-    <div class="summary-box">
-        <p>💵 Monthly Income</p>
-        <h2 class="income" id="incomeDisplay">₹0</h2>
+    <div class="legend" id="legend">
+      <div class="empty">Add expenses to view chart</div>
     </div>
+  </div>
 
-    <div class="summary-box">
-        <p>💸 Total Expenses</p>
-        <h2 class="spending" id="expenseDisplay">₹0</h2>
-    </div>
-
-    <div class="summary-box">
-        <p>💰 Money Remaining</p>
-        <h2 class="balance" id="balanceDisplay">₹0</h2>
-    </div>
-
-    <div class="summary-box">
-        <p>🌱 Savings Possible</p>
-        <h2 class="savings" id="savingsDisplay">₹0</h2>
-    </div>
+  <h3 class="cardtitle" style="font-size:15px;margin-top:18px">Category comparison</h3>
+  <div class="bars" id="bars">
+    <div class="empty">Your spending chart will appear here</div>
+  </div>
 
 </div>
+</section>
 
-<!-- CHARTS -->
-
-<div class="charts">
-
-    <div class="chart-box">
-        <h2>📊 Expense Distribution</h2>
-        <canvas id="expenseChart"></canvas>
+<section class="tips">
+  <div class="tipshead">💡 Smart Saving Suggestions</div>
+  <div class="carddesc" style="margin-bottom:13px">Personalized ideas based on the numbers you enter.</div>
+  <div class="tiplist" id="tips">
+    <div class="tip">
+      <span class="tipicon">🌿</span>
+      <span>Enter your income and expenses, then analyze your budget to see suggestions.</span>
     </div>
-
-    <div class="chart-box">
-        <h2>📈 Income vs Expenses vs Savings</h2>
-        <canvas id="comparisonChart"></canvas>
-    </div>
-
-</div>
-
-<!-- RECOMMENDATIONS -->
-
-<div class="card" style="margin-top:22px">
-    <h2>🤖 Smart Money Recommendations</h2>
-
-    <div id="recommendations">
-        Enter your income and expenses to get personalized budget suggestions.
-    </div>
-</div>
-
-<!-- BUTTONS -->
-
-<div class="card" style="text-align:center">
-
-    <button class="update-btn" onclick="updateDashboard()">
-        📊 Analyze My Expenses
-    </button>
-
-    <button class="save-btn" onclick="saveData()">
-        💾 Save My Budget
-    </button>
-
-    <button class="reset-btn" onclick="resetData()">
-        🔄 Reset
-    </button>
-
-    <p class="status" id="status"></p>
-
-</div>
+  </div>
+</section>
 
 <div class="footer">
-    <p>✨ Spend wisely. Save consistently. Build your future. ✨</p>
-    <p>My Money Manager</p>
+  SpendWise · Make your money work with a plan.
+  <div class="privacy">Your budget is saved only in this browser on this device. Avoid entering account numbers or passwords.</div>
 </div>
 
+</main>
 </div>
 
 <script>
+const categories=[
+ ['rent','House rent','🏠','#6e63e8'],
+ ['groceries','Groceries','🛒','#43a6a0'],
+ ['electricity','Electricity / EB','💡','#e6a34a'],
+ ['transport','Petrol / transport','⛽','#ed7c67'],
+ ['daily','Daily-use expenses','🧺','#7a9bd4'],
+ ['internet','Internet / mobile','📱','#bf83c8'],
+ ['emi','EMI / loan payments','📄','#d58b61'],
+ ['savings','Savings / investments','🌱','#42a879'],
+ ['other','Other expenses','✨','#8c9bb2']
+];
 
-// Expense categories
-const categories = {
-    rent: "House Rent",
-    groceries: "Groceries",
-    daily: "Daily Expenses",
-    petrol: "Petrol / Transport",
-    electricity: "Electricity",
-    mobile: "Mobile / Internet",
-    medical: "Medical",
-    education: "Education",
-    shopping: "Shopping",
-    entertainment: "Entertainment",
-    subscriptions: "Subscriptions",
-    others: "Other Expenses"
-};
+const fmt=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0});
 
-// Chart variables
-let expenseChart;
-let comparisonChart;
-
-// Currency formatter
-function money(value) {
-    return "₹" + Number(value || 0).toLocaleString("en-IN", {
-        maximumFractionDigits: 2
-    });
+function getData(){
+ let d={income:Number(document.getElementById('income').value)||0};
+ categories.forEach(c=>d[c[0]]=Number(document.getElementById(c[0]).value)||0);
+ return d;
 }
 
-// Get entered expenses
-function getExpenses() {
-    let data = {};
-
-    for (let key in categories) {
-        data[key] = Math.max(0, Number(document.getElementById(key).value) || 0);
-    }
-
-    return data;
+function loadSaved(){
+ try{
+  const d=JSON.parse(localStorage.getItem('spendwiseBudget')||'{}');
+  Object.keys(d).forEach(k=>{
+   const el=document.getElementById(k);
+   if(el)el.value=d[k];
+  });
+ }catch(e){}
+ if(localStorage.getItem('spendwiseBudget'))calculate(false);
 }
 
-// Update dashboard
-function updateDashboard() {
+function calculate(showToast=true){
+ const d=getData(),income=d.income;
+ const expenses=categories.filter(c=>c[0]!=='savings').reduce((s,c)=>s+d[c[0]],0);
+ const savings=d.savings;
+ const totalOut=expenses+savings;
+ const balance=income-totalOut;
+ const rate=income>0?savings/income*100:0;
 
-    let income = Math.max(0, Number(document.getElementById("income").value) || 0);
-    let expenses = getExpenses();
+ document.getElementById('incomeStat').textContent=fmt(income);
+ document.getElementById('expenseStat').textContent=fmt(expenses);
+ document.getElementById('expenseNote').textContent=income?`${(expenses/income*100).toFixed(1)}% of income used for expenses`:'Enter expenses to begin';
+ document.getElementById('balanceStat').textContent=fmt(balance);
+ document.getElementById('balanceStat').style.color=balance<0?'#e15d65':'';
+ document.getElementById('savingRate').textContent=rate.toFixed(1)+'%';
+ document.getElementById('savingNote').textContent=income?fmt(savings)+' planned for savings':'Savings compared to income';
+ document.getElementById('donutTotal').textContent=fmt(expenses);
 
-    let totalExpenses = Object.values(expenses).reduce((a,b) => a+b, 0);
+ const chartItems=categories.filter(c=>c[0]!=='savings'&&d[c[0]]>0);
+ const chartTotal=chartItems.reduce((s,c)=>s+d[c[0]],0);
+ let grad='',pos=0;
+ chartItems.forEach(c=>{
+  let pct=chartTotal?d[c[0]]/chartTotal*100:0;
+  grad+=`${c[3]} ${pos}% ${pos+pct}%,`;
+  pos+=pct;
+ });
+ document.getElementById('donut').style.background=chartItems.length?`conic-gradient(${grad.slice(0,-1)})`:'#eef0f6';
 
-    let remaining = income - totalExpenses;
+ document.getElementById('legend').innerHTML=chartItems.length?
+ chartItems.map(c=>`<div class="legendrow"><span class="dot" style="background:${c[3]}"></span><span>${c[1]}</span><b style="margin-left:auto;color:#4c5870">${chartTotal?(d[c[0]]/chartTotal*100).toFixed(0):0}%</b></div>`).join('')
+ :'<div class="empty">Add expenses to view chart</div>';
 
-    let savingGoal = Math.max(0, Number(document.getElementById("savingGoal").value) || 0);
+ const sorted=chartItems.slice().sort((a,b)=>d[b[0]]-d[a[0]]);
+ document.getElementById('bars').innerHTML=sorted.length?
+ sorted.map(c=>`<div class="barrow"><span class="barname">${c[2]} ${c[1]}</span><div class="bartrack"><div class="barfill" style="width:${sorted.length?d[c[0]]/d[sorted[0][0]]*100:0}%;background:${c[3]}"></div></div><span class="baramount">${fmt(d[c[0]])}</span></div>`).join('')
+ :'<div class="empty">Your spending chart will appear here</div>';
 
-    // Savings possible after expenses
-    let savingsPossible = Math.max(0, remaining);
+ const tips=[];
+ if(!income){
+  tips.push('Enter your monthly income to receive percentage-based budget insights.');
+ }else{
+  if(balance<0)
+   tips.push(`Your spending and planned savings exceed income by ${fmt(Math.abs(balance))}. Review flexible categories first and keep the plan within your income.`);
+  else if(balance===0)
+   tips.push('Your income is fully allocated. Consider leaving a small buffer for unexpected costs.');
+  else
+   tips.push(`You have ${fmt(balance)} unallocated. Consider setting aside a portion as an emergency buffer before increasing optional spending.`);
 
-    document.getElementById("incomeDisplay").textContent = money(income);
-    document.getElementById("expenseDisplay").textContent = money(totalExpenses);
-    document.getElementById("balanceDisplay").textContent = money(remaining);
-    document.getElementById("savingsDisplay").textContent = money(savingsPossible);
+  if(expenses/income>.75)
+   tips.push(`Your expenses are ${(expenses/income*100).toFixed(0)}% of income. Look for small reductions in flexible categories such as daily-use spending or optional purchases.`);
+  if(d.rent/income>.35)
+   tips.push('Rent is over 35% of income. If feasible, explore a lower-cost arrangement or plan other expenses carefully around this fixed cost.');
+  if(d.transport>0)
+   tips.push('For transport, compare weekly travel costs, combine errands, and use efficient routes when practical.');
+  if(d.groceries>0)
+   tips.push('For groceries, plan meals, prepare a list, and compare unit prices to reduce impulse purchases');
+  if(d.electricity>0)
+   tips.push('For electricity, switch off unused appliances and review high-consumption devices to identify avoidable use');
+  if(savings/income<10)
+   tips.push('If possible, start with a manageable savings amount and gradually build it. Even a small consistent amount can help');
+  if(savings/income>=20)
+   tips.push('Your planned savings are at least 20% of income. Check that this target is comfortable and that essential needs are covered');
+  if(!tips.length)
+   tips.push('Your budget looks balanced. Review it monthly and adjust as costs change');
+ }
 
-    createExpenseChart(expenses);
-    createComparisonChart(income, totalExpenses, savingsPossible);
-    generateRecommendations(income, expenses, totalExpenses, remaining, savingGoal);
+ document.getElementById('tips').innerHTML=tips.map(t=>`<div class="tip"><span class="tipicon">💡</span><span>${t}</span></div>`).join('');
 
+ localStorage.setItem('spendwiseBudget',JSON.stringify(d));
+
+ if(showToast){
+  const toast=document.getElementById('toast');
+  toast.style.display='block';
+  setTimeout(()=>toast.style.display='none',2500);
+ }
 }
 
-// Expense pie chart
-function createExpenseChart(expenses) {
-
-    let labels = [];
-    let values = [];
-
-    for (let key in expenses) {
-        if (expenses[key] > 0) {
-            labels.push(categories[key]);
-            values.push(expenses[key]);
-        }
-    }
-
-    if (expenseChart) {
-        expenseChart.destroy();
-    }
-
-    expenseChart = new Chart(document.getElementById("expenseChart"), {
-        type: "doughnut",
-        data: {
-            labels: labels,
-            datasets: [{
-                data: values,
-                borderWidth: 2,
-                borderColor: "#1b1e32"
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: true,
-            plugins: {
-                legend: {
-                    position: "bottom",
-                    labels: {
-                        color: "#f5f6ff",
-                        padding: 15
-                    }
-                }
-            }
-        }
-    });
-
+function resetBudget(){
+ if(!confirm('Clear all budget entries from this browser?'))return;
+ document.querySelectorAll('input').forEach(i=>i.value='');
+ localStorage.removeItem('spendwiseBudget');
+ calculate(false);
+ document.getElementById('tips').innerHTML='<div class="tip"><span class="tipicon">🌿</span><span>Enter your income and expenses, then analyze your budget to see suggestions.</span></div>';
 }
 
-// Income comparison chart
-function createComparisonChart(income, expenses, savings) {
-
-    if (comparisonChart) {
-        comparisonChart.destroy();
-    }
-
-    comparisonChart = new Chart(document.getElementById("comparisonChart"), {
-        type: "bar",
-        data: {
-            labels: ["Income", "Expenses", "Remaining"],
-            datasets: [{
-                label: "Amount in ₹",
-                data: [income, expenses, savings],
-                borderRadius: 8
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    labels: {
-                        color: "#ffffff"
-                    }
-                }
-            },
-            scales: {
-                x: {
-                    ticks: {
-                        color: "#ffffff"
-                    },
-                    grid: {
-                        display: false
-                    }
-                },
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        color: "#ffffff"
-                    },
-                    grid: {
-                        color: "#353953"
-                    }
-                }
-            }
-        }
-    });
-
-}
-
-// Generate recommendations
-function generateRecommendations(income, expenses, total, remaining, goal) {
-
-    let output = [];
-
-    if (income <= 0) {
-        output.push("💡 Enter your monthly income to begin your financial analysis.");
-    }
-
-    if (income > 0) {
-
-        let expenseRatio = (total / income) * 100;
-
-        if (expenseRatio > 100) {
-            output.push("🚨 Your expenses are higher than your income. Review flexible expenses first and check whether any costs can be reduced or planned differently.");
-        }
-        else if (expenseRatio > 85) {
-            output.push("⚠️ A large portion of your income is being used. Review optional expenses and try to keep a little more money available for unexpected needs.");
-        }
-        else if (expenseRatio > 65) {
-            output.push("📊 Your expenses are using a considerable share of your income. Check whether there are small expenses you can reduce.");
-        }
-        else {
-            output.push("🌟 Your expenses are currently below 65% of your income. If your essential needs are covered, consider building savings for future goals.");
-        }
-
-        if (expenses.rent > income * 0.35) {
-            output.push("🏠 Rent is a major part of your income. If practical, consider shared housing, a lower-cost rental when renewing, or reviewing other fixed costs. Don't compromise safe housing.");
-        }
-
-        if (expenses.shopping > income * 0.10) {
-            output.push("🛍️ Shopping is above 10% of your income. Consider planning purchases and waiting before buying non-essential items.");
-        }
-
-        if (expenses.entertainment > income * 0.08) {
-            output.push("🎬 Review entertainment spending. You could compare free activities or set a monthly entertainment limit that still allows enjoyment.");
-        }
-
-        if (expenses.subscriptions > income * 0.05) {
-            output.push("🔄 Review your subscriptions and cancel services you no longer use or need.");
-        }
-
-        if (expenses.daily > income * 0.15) {
-            output.push("🍱 Daily expenses are taking a significant share. Tracking small purchases for a few weeks may help reveal where adjustments are possible.");
-        }
-
-        if (expenses.petrol > income * 0.15) {
-            output.push("⛽ Transport is a significant cost. When practical, combine errands, compare routes, or use shared transport.");
-        }
-
-        if (expenses.others > income * 0.10) {
-            output.push("📦 Your Other Expenses category is high. Break it into smaller categories next month to understand where it is going");
-        }
-
-        if (remaining < 0) {
-            output.push("🧮 You have a deficit of " + money(Math.abs(remaining)) + ". Review the expenses that can safely be adjusted and avoid relying on borrowing to cover routine spending if possible.");
-        }
-        else if (goal > 0 && remaining < goal) {
-            output.push("🌱 Your savings goal is " + money(goal) + ", but your current remaining balance is " + money(remaining) + ". Consider a smaller, realistic goal or review expenses. Keep essential needs covered first.");
-        }
-        else if (goal > 0 && remaining >= goal) {
-            output.push("💎 Your savings goal of " + money(goal) + " appears to fit your current budget. After essential expenses, try setting aside that amount consistently.");
-        }
-
-        output.push("📌 Try checking your budget once a week. Your spending may change during the month, so adjust your plan as needed.");
-    }
-
-    document.getElementById("recommendations").innerHTML =
-        output.map(item => `<div class="recommendation">${item}</div>`).join("");
-
-}
-
-// Save locally
-function saveData() {
-
-    let data = {
-        income: document.getElementById("income").value,
-        savingGoal: document.getElementById("savingGoal").value,
-        expenses: getExpenses()
-    };
-
-    localStorage.setItem("moneyManagerData", JSON.stringify(data));
-
-    document.getElementById("status").textContent =
-        "✅ Budget saved in this browser.";
-
-}
-
-// Load saved data
-function loadData() {
-
-    let saved = localStorage.getItem("moneyManagerData");
-
-    if (!saved) return;
-
-    let data = JSON.parse(saved);
-
-    document.getElementById("income").value = data.income || "";
-    document.getElementById("savingGoal").value = data.savingGoal || "";
-
-    if (data.expenses) {
-        for (let key in data.expenses) {
-            if (document.getElementById(key)) {
-                document.getElementById(key).value = data.expenses[key];
-            }
-        }
-    }
-
-    updateDashboard();
-
-}
-
-// Reset everything
-function resetData() {
-
-    if (!confirm("Are you sure you want to clear all income and expense details?")) {
-        return;
-    }
-
-    localStorage.removeItem("moneyManagerData");
-
-    document.querySelectorAll("input").forEach(input => {
-        input.value = "";
-    });
-
-    document.getElementById("status").textContent = "Budget cleared.";
-
-    updateDashboard();
-
-}
-
-// Auto update when values change
-document.querySelectorAll("input").forEach(input => {
-    input.addEventListener("input", updateDashboard);
-});
-
-// Start
-loadData();
-updateDashboard();
-
+loadSaved();
 </script>
-
 </body>
 </html>
